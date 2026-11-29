@@ -1,3 +1,3 @@
 # duplas
-1.
-2.
+1. Fernanda Santos Gomes
+2. Mariana Cherobino
