@@ -1,0 +1,107 @@
+
+-- TRABALHO DE BANCO DE DADOS
+-- Erick Martins de Faria ; Gustavo Andrews Meirinho Lencina
+
+CREATE DATABASE acolhimento_db;
+
+USE acolhimento_db;
+
+-- Criando a tabela
+CREATE TABLE mensagens_acolhimento (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    assunto VARCHAR(255) NOT NULL,
+    conteudo VARCHAR(MAX) NOT NULL,
+    turma_origem VARCHAR(100),
+    grau_urgencia VARCHAR(20),
+    respondida INT DEFAULT 0,
+    data_envio DATE
+);
+
+-- Colocando valores
+INSERT INTO mensagens_acolhimento
+(assunto, conteudo, turma_origem, grau_urgencia, respondida, data_envio)
+VALUES
+('Desabafo sobre provas',
+ 'Estou sentindo muita ansiedade com a semana de avaliações.',
+ '2º DS', 'MEDIA', 0, GETDATE()),
+
+('Preciso conversar urgente',
+ 'Estou passando por uma crise forte e preciso de ajuda urgente.',
+ '3º ADM', 'ALTA', 0, GETDATE()),
+
+('Sugestão para a escola',
+ 'Seria legal termos mais rodas de conversa no intervalo.',
+ '1º INFO', 'BAIXA', 1, GETDATE());
+
+
+-- Procedure 1
+
+create procedure sp_consultar_mensagem_acolhimento
+    @grau_urgencia varchar(20) = NULL,
+    @respondida int = NULL
+as begin 
+select id,assunto,conteudo,turma_origem,grau_urgencia,respondida,data_envio from mensagens_acolhimento
+where (@grau_urgencia is null or grau_urgencia = @grau_urgencia) and (@respondida is null or respondida = @respondida);
+end;
+
+-- Procedure 2
+
+create procedure sp_cadastrar_mensagem
+    @assunto varchar(255),
+    @conteudo varchar(max),
+    @turma varchar(100),
+    @urgencia varchar(20)
+as begin insert into mensagens_acolhimento(assunto, conteudo, turma_origem, grau_urgencia, respondida, data_envio)
+values (@assunto, @conteudo, @turma, @urgencia, 0, getdate());
+print 'mensagem cadastrada com sucesso!';
+end;
+
+-- Procedure 3
+
+create procedure sp_responder_mensagem
+    @id bigint
+as begin
+if exists (select * from mensagens_acolhimento where id = @id)
+begin
+    update mensagens_acolhimento
+    set respondida = 1
+    where id = @id;
+    print 'mensagem marcada como respondida!';
+
+end
+else
+begin
+    print 'mensagem nao encontrada!';
+end
+end;
+-- Testando procedures
+
+-- consultar todas as mensagens
+exec sp_consultar_mensagens_acolhimento;
+
+-- consultar somente mensagens de alta urgencia
+exec sp_consultar_mensagens_acolhimento
+    @grau_urgencia = 'ALTA';
+
+-- consultar mensagens ainda nao respondidas
+exec sp_consultar_mensagens_acolhimento
+    @respondida = 0;
+
+-- consultar mensagens de alta urgencia
+-- que ainda nao foram respondidas
+exec sp_consultar_mensagens_acolhimento
+    @grau_urgencia = 'ALTA',
+    @respondida = 0;
+
+
+-- cadastrar uma nova mensagem
+exec sp_cadastrar_mensagem
+    @assunto = 'Dificuldade nas aulas',
+    @conteudo = 'Estou com dificuldades para acompanhar as aulas.',
+    @turma = '2º DS',
+    @urgencia = 'MEDIA';
+
+
+-- marcar uma mensagem como respondida
+exec sp_responder_mensagem
+    @id = 1;
